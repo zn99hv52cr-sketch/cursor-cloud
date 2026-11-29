@@ -30,7 +30,7 @@ now=$(wget -qO- --timeout=4 --header="$AUTH" http://127.0.0.1:9090/proxies/main-
 	| grep -o '"now":"[^"]*"' | sed 's/"now":"//;s/"//')
 case "$now" in main-2-out|"")
 	PIN=$(cat /root/kotikey-pinned-main-out 2>/dev/null)
-	[ -n "$PIN" ] && [ "$PIN" != main-2-out ] || PIN=main-4-out
+	[ -n "$PIN" ] && [ "$PIN" != main-2-out ] || PIN=main-1-out
 	[ -x /usr/bin/wr3000p-pin-main-out.sh ] && /usr/bin/wr3000p-pin-main-out.sh "$PIN"
 	;;
 esac
