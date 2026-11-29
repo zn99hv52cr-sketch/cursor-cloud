@@ -4,11 +4,14 @@ CFG=/etc/sing-box/config.json
 OK=/etc/sing-box/config.json.ok
 [ -s "$CFG" ] && command -v jq >/dev/null 2>&1 || exit 0
 old=$(md5sum "$CFG" 2>/dev/null | awk '{print $1}')
-jq '
+PIN="$(cat /root/kotikey-pinned-main-out 2>/dev/null)"
+[ -n "$PIN" ] || PIN=main-4-out
+jq --arg pin "$PIN" '
   (.outbounds[] | select(.type=="vless" and (.tls.reality.enabled? == true))) |= del(.transport)
   |
   (.outbounds[] | select(.tag=="main-out" and .type=="selector")) |= (
-    .outbounds |= map(select(. != "main-urltest-out"))
+    .outbounds |= map(select(. != "main-urltest-out" and . != "main-2-out"))
+    | .default = $pin
   )
 ' "$CFG" > /tmp/sb-lock.json 2>/dev/null || exit 0
 sing-box check -c /tmp/sb-lock.json >/dev/null 2>&1 || exit 0
