@@ -1,13 +1,14 @@
 #!/bin/sh
 # WR3000P: восстановление из LAN (LuCI / SSH), когда агент по Tailscale недоступен.
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
-BASE="https://raw.githubusercontent.com/zn99hv52cr-sketch/cursor-cloud/cursor/fi-vps-outage-runbook-dead/ops/scripts"
+BASE="${WR_SCRIPTS_BASE:-https://raw.githubusercontent.com/zn99hv52cr-sketch/cursor-cloud/cursor/wr3000p-yt-cursor-hotfix-dead/ops/scripts}"
 
 fetch() { curl -fsSL "$BASE/$1" -o "/usr/bin/$2"; chmod +x "/usr/bin/$2"; }
 
 fetch wr3000p-boot-stable.sh wr3000p-boot-stable.sh
 fetch wr3000p-stable-apply.sh wr3000p-stable-apply.sh
-fetch wr3000p-podkop-tg-pick.sh podkop-tg-pick.sh
+fetch wr3000p-enforce-pin.sh wr3000p-enforce-pin.sh
+cp /usr/bin/wr3000p-enforce-pin.sh /usr/bin/podkop-tg-pick.sh
 fetch wr3000p-pin-main-out.sh wr3000p-pin-main-out.sh
 fetch wr3000p-kotikey-lock-selector.sh wr3000p-kotikey-lock-selector.sh
 fetch wr3000p-hdrezka-kotikey.sh wr3000p-hdrezka-kotikey.sh
@@ -18,6 +19,10 @@ fetch wr3000p-emergency-up.sh wr3000p-emergency-up.sh
 fetch wr3000p-antidrift.sh wr3000p-antidrift.sh
 fetch wr3000p-cursor-wifi.sh wr3000p-cursor-wifi.sh
 fetch wr3000p-list-update-guard.sh wr3000p-list-update-guard.sh
+fetch wr3000p-podkop-tun-up-lockpatch.sh wr3000p-podkop-tun-up-lockpatch.sh
+printf '%s\n' main-4-out > /root/kotikey-pinned-main-out
+touch /root/kotikey-lock-main4
+/usr/bin/wr3000p-podkop-tun-up-lockpatch.sh 2>/dev/null || true
 
 if [ -s /overlay/backups/sing-box-config.ok.json ] && [ ! -s /etc/sing-box/config.json ]; then
 	cp /overlay/backups/sing-box-config.ok.json /etc/sing-box/config.json

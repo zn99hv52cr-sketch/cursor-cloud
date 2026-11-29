@@ -13,6 +13,9 @@ fetch wr3000p-kotikey-lock-selector.sh wr3000p-kotikey-lock-selector.sh
 fetch wr3000p-pin-main-out.sh wr3000p-pin-main-out.sh
 fetch wr3000p-enforce-pin.sh wr3000p-enforce-pin.sh
 fetch wr3000p-antidrift.sh wr3000p-antidrift.sh
+fetch wr3000p-list-update-guard.sh wr3000p-list-update-guard.sh
+fetch wr3000p-stable-apply.sh wr3000p-stable-apply.sh
+fetch wr3000p-podkop-tun-up-lockpatch.sh wr3000p-podkop-tun-up-lockpatch.sh
 
 # podkop-tg-pick.sh → только enforce (старые cron/boot вызывают это имя)
 cp /usr/bin/wr3000p-enforce-pin.sh /usr/bin/podkop-tg-pick.sh
@@ -21,6 +24,8 @@ printf '%s\n' main-4-out > /root/kotikey-pinned-main-out
 rm -f /root/kotikey-allow-failover 2>/dev/null
 touch /root/kotikey-lock-main4
 
+/usr/bin/wr3000p-podkop-tun-up-lockpatch.sh 2>&1 | tee -a "$LOG"
+/usr/bin/wr3000p-stable-apply.sh quick 2>&1 | tee -a "$LOG"
 /usr/bin/wr3000p-kotikey-lock-selector.sh 2>&1 | tee -a "$LOG"
 /usr/bin/wr3000p-pin-main-out.sh main-4-out 2>&1 | tee -a "$LOG"
 

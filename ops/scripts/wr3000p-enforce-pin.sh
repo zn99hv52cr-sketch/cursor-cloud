@@ -8,6 +8,15 @@ printf '%s\n' "$PIN" > /root/kotikey-pinned-main-out
 AUTH="Authorization: Bearer diag9090wr"
 API=http://127.0.0.1:9090/proxies/main-out
 now=$(curl -fsS -m 5 -H "$AUTH" "$API" 2>/dev/null | jq -r '.now // empty' 2>/dev/null)
-[ "$now" = "$PIN" ] && exit 0
+if [ "$now" = "$PIN" ]; then
+	case "$now" in main-2-out|main-urltest-out)
+		logger -t wr-enforce-pin "blocked drift tag $now"
+		;;
+	*)
+		exit 0
+		;;
+	esac
+fi
+[ -x /usr/bin/wr3000p-kotikey-lock-selector.sh ] && /usr/bin/wr3000p-kotikey-lock-selector.sh 2>/dev/null
 /usr/bin/wr3000p-pin-main-out.sh "$PIN"
 logger -t wr-enforce-pin "restored $PIN from ${now:-unknown}"

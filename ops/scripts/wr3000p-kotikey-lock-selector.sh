@@ -13,6 +13,13 @@ jq --arg pin "$PIN" '
     .outbounds |= map(select(. != "main-urltest-out" and . != "main-2-out"))
     | .default = $pin
   )
+  |
+  (.outbounds[] | select(.tag=="main-urltest-out" and .type=="urltest")) |= (
+    .outbounds = [$pin]
+    | .interval = "720h"
+    | .tolerance = 999999
+    | .interrupt_exist_connections = false
+  )
 ' "$CFG" > /tmp/sb-lock.json 2>/dev/null || exit 0
 sing-box check -c /tmp/sb-lock.json >/dev/null 2>&1 || exit 0
 new=$(md5sum /tmp/sb-lock.json 2>/dev/null | awk '{print $1}')
