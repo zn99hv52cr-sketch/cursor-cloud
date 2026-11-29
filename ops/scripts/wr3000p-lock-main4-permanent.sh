@@ -19,6 +19,7 @@ fetch wr3000p-podkop-tun-up-lockpatch.sh wr3000p-podkop-tun-up-lockpatch.sh
 fetch wr3000p-disable-path-watch.sh wr3000p-disable-path-watch.sh
 fetch wr3000p-singbox-fakeip-route.sh wr3000p-singbox-fakeip-route.sh
 fetch wr3000p-instagram-tune.sh wr3000p-instagram-tune.sh
+fetch wr3000p-backup-to-usb.sh wr3000p-backup-to-usb.sh
 
 # podkop-tg-pick.sh → только enforce (старые cron/boot вызывают это имя)
 cp /usr/bin/wr3000p-enforce-pin.sh /usr/bin/podkop-tg-pick.sh
@@ -45,4 +46,5 @@ fi
 AUTH="Authorization: Bearer diag9090wr"
 echo "now=$(curl -fsS -m 5 -H "$AUTH" http://127.0.0.1:9090/proxies/main-out | grep -o '"now":"[^"]*"')" | tee -a "$LOG"
 echo "default=$(jq -r '.outbounds[]|select(.tag=="main-out")|.default' /etc/sing-box/config.json 2>/dev/null)" | tee -a "$LOG"
+[ -x /usr/bin/wr3000p-backup-to-usb.sh ] && /usr/bin/wr3000p-backup-to-usb.sh 2>&1 | tee -a "$LOG" || true
 logger -t wr-lock-main4 "permanent main-4-out"
