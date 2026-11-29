@@ -3,6 +3,7 @@
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 [ -x /usr/bin/wr3000p-kotikey-lock-selector.sh ] && /usr/bin/wr3000p-kotikey-lock-selector.sh 2>/dev/null
 [ -x /usr/bin/wr3000p-enforce-pin.sh ] && /usr/bin/wr3000p-enforce-pin.sh 2>/dev/null
+killall podkop-path-watch 2>/dev/null || true
 
 if ! ip link show sbtun >/dev/null 2>&1 || ! ip route show 198.20.0.0/15 2>/dev/null | grep -q 'dev sbtun'; then
 	[ -x /usr/bin/podkop-tun-up ] && /usr/bin/podkop-tun-up 2>/dev/null
