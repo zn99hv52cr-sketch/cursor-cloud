@@ -49,4 +49,9 @@ sudo tailscale --socket="$TS_SOCKET" up \
 	--ssh \
 	>>/tmp/cursor/start-tailscale.log 2>&1 || true
 
+if [ -n "${TAILSCALE_API_KEY:-}" ] && [ -x /agent/repos/cursor-cloud/ops/scripts/tailnet-acl-ensure-wr-access.sh ]; then
+	bash /agent/repos/cursor-cloud/ops/scripts/tailnet-acl-ensure-wr-access.sh \
+		>>/tmp/cursor/start-tailscale.log 2>&1 || true
+fi
+
 sudo tailscale --socket="$TS_SOCKET" status >>/tmp/cursor/start-tailscale.log 2>&1 || true
