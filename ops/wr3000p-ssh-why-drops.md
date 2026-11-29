@@ -1,9 +1,8 @@
 # WR3000P: почему «Enable Tailscale SSH» отваливается
 
-**Не баг LuCI.** На роутере специально стоит защита от Tailscale RunSSH на порту **22**:
+**Если галочка слетает после ребута:** на WR отключи **System → Startup → `tailscale-no-ssh`** (старый скрипт с TR).
 
-- Скрипт `/etc/init.d/tailscale-no-ssh` через ~30 с после ребута выполняет `tailscale set --ssh=false`.
-- Аварийные скрипты (`wr3000p-lan-recover.sh`, аналог на TR) тоже глушат RunSSH, чтобы не зависеть от ACL админки Tailscale.
+**Нормальный путь:** LuCI **Enable Tailscale SSH** + автонастройка firewall + правило во вкладке **Tailscale SSH** в админке.
 
 **Как заходить агенту и с ПК:** обычный **dropbear на порту 2222**, не галочка «Enable Tailscale SSH».
 

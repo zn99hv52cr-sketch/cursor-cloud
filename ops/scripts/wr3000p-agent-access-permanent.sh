@@ -39,25 +39,8 @@ if ! uci show firewall 2>/dev/null | grep -q 'Allow-SSH-2222-Tailscale'; then
 	/etc/init.d/firewall reload
 fi
 
-# LuCI Tailscale SSH (:22) — не для агента; после ребута снова выключим без перезапуска tailscale.
-tailscale set --ssh=false --accept-risk=lose-ssh 2>/dev/null || true
-
-if [ ! -x /etc/init.d/tailscale-no-ssh ]; then
-	cat > /etc/init.d/tailscale-no-ssh << 'EOF'
-#!/bin/sh /etc/rc.common
-START=99
-boot() { sleep 30; tailscale set --ssh=false --accept-risk=lose-ssh 2>/dev/null; }
-start() { boot; }
-EOF
-	chmod +x /etc/init.d/tailscale-no-ssh
-	/etc/init.d/tailscale-no-ssh enable
-fi
-
-# UCI: снять галочку SSH, чтобы LuCI не путала
-if uci -q get tailscale.settings >/dev/null 2>&1; then
-	uci set tailscale.settings.ssh='0' 2>/dev/null || true
-	uci commit tailscale 2>/dev/null || true
-fi
+# LuCI «Enable Tailscale SSH» — оставляем включённым (не трогаем RunSSH и tailscale-no-ssh).
+/etc/init.d/tailscale-no-ssh disable 2>/dev/null || true
 
 echo "=== WR AGENT ACCESS OK ==="
 netstat -lnpt 2>/dev/null | grep ':2222' || ss -lnpt 2>/dev/null | grep ':2222' || true
