@@ -6,7 +6,8 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin
 PIN=$(cat /root/kotikey-pinned-main-out 2>/dev/null)
 [ -n "$PIN" ] && [ "$PIN" != "main-2-out" ] && [ -x /usr/bin/wr3000p-pin-main-out.sh ] && /usr/bin/wr3000p-pin-main-out.sh "$PIN" 2>/dev/null
 AUTH="Authorization: Bearer diag9090wr"
-case "$(wget -qO- --timeout=3 --header="$AUTH" http://127.0.0.1:9090/proxies/main-out 2>/dev/null | grep -o '"now":"[^"]*"' | sed 's/"now":"//;s/"//')" in
+case "$(wget -qO- --timeout=3 --header="$AUTH" http://127.0.0.1:9090/proxies/main-out 2>/dev/null \
+	| grep -o '"now": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')" in
 	main-2-out|"") [ -x /usr/bin/wr3000p-pin-main-out.sh ] && /usr/bin/wr3000p-pin-main-out.sh "${PIN:-main-1-out}" 2>/dev/null;;
 esac
 

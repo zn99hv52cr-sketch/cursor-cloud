@@ -26,8 +26,8 @@ ALL=$(wget -qO- --timeout=5 --header="$AUTH" "$API" 2>/dev/null | jq -r '.all[]?
 [ -n "$ALL" ] || exit 0
 
 order() {
+	# main-2-out: delay ок, TLS для Google/Cursor — нет; не используем вообще.
 	printf '%s\n' "$ALL" | grep -v '^main-2-out$' | grep -v 'urltest'
-	printf '%s\n' "$ALL" | grep '^main-2-out$'
 }
 
 PIN=$(cat /root/kotikey-pinned-main-out 2>/dev/null)

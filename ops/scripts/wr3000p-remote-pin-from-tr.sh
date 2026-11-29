@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run ON TR3000: if WR stuck on main-2-out, pin main-1-out via tailnet Clash API (no WR ssh).
+# Run on TR3000 only: WR в другом районе/провайдере — только Tailscale (WR_TS_IP), не LAN.
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 WR="${WR_TS_IP:-100.104.207.62}"
 AUTH="Authorization: Bearer diag9090wr"

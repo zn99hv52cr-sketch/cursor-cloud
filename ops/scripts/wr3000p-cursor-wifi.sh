@@ -27,7 +27,7 @@ sleep 2
 # main-2-out мёртв для Google/Cursor/voidboost — уводим с неё.
 AUTH="Authorization: Bearer diag9090wr"
 now=$(wget -qO- --timeout=4 --header="$AUTH" http://127.0.0.1:9090/proxies/main-out 2>/dev/null \
-	| grep -o '"now":"[^"]*"' | sed 's/"now":"//;s/"//')
+	| grep -o '"now": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
 case "$now" in main-2-out|"")
 	PIN=$(cat /root/kotikey-pinned-main-out 2>/dev/null)
 	[ -n "$PIN" ] && [ "$PIN" != main-2-out ] || PIN=main-1-out
