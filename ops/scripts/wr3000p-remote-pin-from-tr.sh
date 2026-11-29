@@ -7,8 +7,8 @@ API="http://${WR}:9090/proxies/main-out"
 
 now=$(wget -qO- --timeout=5 --header="$AUTH" "$API" 2>/dev/null \
 	| grep -o '"now": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/')
-[ "$now" = "main-2-out" ] || exit 0
+[ "$now" = "main-1-out" ] && exit 0
 
 wget -qO- --timeout=5 --method=PUT --header="$AUTH" --header="Content-Type: application/json" \
 	--body-data='{"name":"main-1-out"}' "$API" >/dev/null 2>&1
-logger -t wr-remote-pin "moved WR main-out main-2-out -> main-1-out"
+logger -t wr-remote-pin "WR main-out ${now:-?} -> main-1-out"
