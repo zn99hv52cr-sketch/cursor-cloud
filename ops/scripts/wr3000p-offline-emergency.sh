@@ -6,6 +6,9 @@ grep -q 'raw.githubusercontent.com' /etc/hosts 2>/dev/null || \
 	printf '%s\n' '185.199.111.133 raw.githubusercontent.com' >> /etc/hosts
 printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' > /etc/resolv.conf
 
+uci set tailscale.settings.fw_mode='nftables' 2>/dev/null || true
+uci commit tailscale 2>/dev/null || true
+apk add iptables-nft 2>/dev/null || opkg install iptables-nft 2>/dev/null || true
 /etc/init.d/tailscale restart
 sleep 12
 
