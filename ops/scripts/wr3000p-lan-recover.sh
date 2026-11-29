@@ -31,6 +31,8 @@ fi
 
 /usr/bin/wr3000p-boot-stable.sh
 /usr/bin/wr3000p-stable-apply.sh
-tailscale set --ssh=false --accept-risk=lose-ssh 2>/dev/null || true
+[ -x /usr/bin/wr3000p-agent-access-permanent.sh ] && /usr/bin/wr3000p-agent-access-permanent.sh 2>/dev/null || true
+[ -x /usr/bin/wr3000p-tailnet-agent-open.sh ] && /usr/bin/wr3000p-tailnet-agent-open.sh 2>/dev/null || true
+tailscale set --ssh 2>/dev/null || true
 logger -t wr-lan-recover done
 exit 0

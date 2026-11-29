@@ -1,56 +1,71 @@
-# Tailscale ACL: доступ к WR dropbear :2222
+# Tailscale: SSH на WR3000P с cloud-агента
 
-**Важно:** блок **`"ssh": [...]`** в ACL — только для **Tailscale SSH** (порт **22**).  
-На **dropbear :2222** он **не влияет**.
+С облака одновременно ломаются **Tailscale SSH (:22, 502)** и **dropbear (:2222, timeout)**, если в **ACL tailnet** нет правил. С роутера всё может быть ок.
 
-Нужна обычная запись в **`"acls": [...]`** с портом **`2222`**.
+IP cloud-агента: **`100.66.76.102`** (`cursor-cloud`).  
+WR: **`100.104.207.62`** (`cudy-wr3000p`).
 
-## Куда зайти
+## 1. Admin → Access controls → Edit ACL file
 
-1. [https://login.tailscale.com/admin/acls](https://login.tailscale.com/admin/acls)  
-   (или **Admin console → Access controls → General access rules**).
-2. **Edit ACL file** — JSON/HuJSON.
+Добавь (или проверь) **оба** блока.
 
-## Что добавить
-
-В массив **`"acls"`** (перед любыми `deny`, если есть) добавь:
+### Tailscale SSH (порт 22, команда `tailscale ssh`)
 
 ```jsonc
-// Cloud Agent + твои устройства → WR dropbear :2222
+"ssh": [
+  {
+    "action": "accept",
+    "src": ["tag:cursor-cloud", "100.66.76.102"],
+    "dst": ["cudy-wr3000p", "100.104.207.62", "tag:tr3000"],
+    "users": ["root", "autogroup:nonroot"]
+  }
+],
+```
+
+Проверка **Check mode** в **SSH rules** — **выключен** для этого правила.
+
+### Обычный TCP на dropbear 2222
+
+В массив **`"acls"`**:
+
+```jsonc
 {
   "action": "accept",
-  "src": [
-    "100.66.76.102",
-    "cursor-cloud",
-    "tag:cursor-cloud",
-    "autogroup:member"
-  ],
-  "dst": [
-    "100.104.207.62:2222",
-    "cudy-wr3000p:2222"
-  ]
+  "src": ["tag:cursor-cloud", "100.66.76.102", "autogroup:member"],
+  "dst": ["cudy-wr3000p:2222", "100.104.207.62:2222"]
 }
 ```
 
-Сохрани ACL (**Save**). Обычно применяется за 10–30 секунд.
+**Save** → подожди ~30 с.
 
-## Проверка
-
-На WR (уже настроено):
+## 2. На WR (LuCI → Execute commands или LAN SSH)
 
 ```sh
-nft list chain inet fw4 input | grep 2222
+curl -fsSL https://raw.githubusercontent.com/zn99hv52cr-sketch/cursor-cloud/cursor/wr3000p-yt-cursor-hotfix-dead/ops/scripts/wr3000p-ssh-fix-now.sh | sh
 ```
 
-С **ПК** (PowerShell):
+Скрипт: ключи, **:2222**, firewall на `tailscale0`, **`tailscale set --ssh`**, отключает **`tailscale-no-ssh`**, cron watchdog.
+
+## 3. Проверка
+
+С ПК в tailnet:
 
 ```powershell
 ssh -p 2222 root@100.104.207.62
 ```
 
-На WR счётчик `Allow-SSH-2222-tailscale0` (**packets**) должен стать **> 0**.  
-Если SSH ок, а счётчик **0** — пакеты режет **Tailscale ACL**, не fw4.
+На WR:
 
-## Частая ошибка
+```sh
+nft list chain inet fw4 input | grep 2222
+```
 
-Правило вида `"dst": ["cudy-wr3000p:22"]` или только **`"ssh"`** — открывает **22**, не **2222**.
+При успешном SSH счётчик правила должен расти. Если с ПК ок, а с облака нет — проблема только в **ACL** для `100.66.76.102`.
+
+## Частые косяки
+
+| Симптом | Причина |
+|--------|--------|
+| `502 Bad Gateway` на `tailscale ssh` | Нет блока **`"ssh"`** или RunSSH выключен на WR (`tailscale-no-ssh`) |
+| Timeout на `:2222` | Нет **`acls`** на **`:2222`** (не путать с `:22`) |
+| Галочка Tailscale SSH слетает | **System → Startup → `tailscale-no-ssh`** — Disable |
