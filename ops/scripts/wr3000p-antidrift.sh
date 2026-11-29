@@ -1,6 +1,7 @@
 #!/bin/sh
 # WR3000P: каждые 5 мин — без автоподбора нод, только lock selector + pin + tun/HDrezka.
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
+[ -x /usr/bin/wr3000p-singbox-fakeip-route.sh ] && /usr/bin/wr3000p-singbox-fakeip-route.sh 2>/dev/null
 [ -x /usr/bin/wr3000p-kotikey-lock-selector.sh ] && /usr/bin/wr3000p-kotikey-lock-selector.sh 2>/dev/null
 [ -x /usr/bin/wr3000p-enforce-pin.sh ] && /usr/bin/wr3000p-enforce-pin.sh 2>/dev/null
 killall podkop-path-watch 2>/dev/null || true
