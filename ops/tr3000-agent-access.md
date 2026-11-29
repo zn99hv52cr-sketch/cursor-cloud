@@ -14,11 +14,14 @@ ssh -p 2222 -i ~/.ssh/wr3000p_ed25519 root@100.81.160.52
 
 Порт **22** на этом IP перехватывает **Tailscale SSH** — без браузера облако туда не попадёт.
 
-Публичный ключ агента (уже должен быть в `/etc/dropbear/authorized_keys` на TR):
+Публичные ключи облака (в `/etc/dropbear/authorized_keys` на TR **оба**; на WR нужен как минимум **cursor-cloud-tr3000**):
 
 ```
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPi1U3bTk9JUyrnSU1tWTe6QZdbJN3wJr5CqBDbevIqT cursor-cloud-tr3000
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGdYxd9EAfEsQipBfEwneZqUjd3RL3LZQat39Hj8K2gb cursor-wr3000p-diag
 ```
+
+Секрет **`CUDY_TR3000_SSH_KEY`** = приватник **cursor-cloud-tr3000** (не diag). См. `ops/KEYS-REFERENCE.md`.
 
 Проверка с агента: `ssh tr3000 'echo OK'` при `~/.ssh/config` → `Port 2222`.
 
