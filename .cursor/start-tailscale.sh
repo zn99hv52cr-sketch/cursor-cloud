@@ -14,6 +14,13 @@ fi
 
 sudo mkdir -p /var/run/tailscale "$TS_STATE_DIR"
 
+# nft iptables rejects Tailscale's --nfmask connmark rules, so TCP to peers
+# (SSH :22/:2222) times out while DERP ping still works. Force legacy iptables.
+if [ -x /usr/sbin/iptables-legacy ]; then
+	sudo update-alternatives --set iptables /usr/sbin/iptables-legacy >/dev/null 2>&1 || true
+	sudo update-alternatives --set ip6tables /usr/sbin/ip6tables-legacy >/dev/null 2>&1 || true
+fi
+
 if ! pgrep -x tailscaled >/dev/null 2>&1; then
 	sudo tailscaled \
 		--state="${TS_STATE_DIR}/tailscaled.state" \
