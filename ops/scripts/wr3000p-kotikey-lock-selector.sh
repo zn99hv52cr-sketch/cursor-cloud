@@ -17,7 +17,7 @@ jq --arg pin "$PIN" '
   (.outbounds[] | select(.tag=="main-urltest-out" and .type=="urltest")) |= (
     .outbounds = [$pin]
     | .interval = "720h"
-    | .tolerance = 999999
+    | .tolerance = 65000
     | .interrupt_exist_connections = false
   )
 ' "$CFG" > /tmp/sb-lock.json 2>/dev/null || exit 0
