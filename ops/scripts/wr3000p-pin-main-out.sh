@@ -11,8 +11,8 @@ if [ -n "$ALL" ] && ! printf '%s\n' "$ALL" | grep -qx "$PIN"; then
 	exit 0
 fi
 printf '%s\n' "$PIN" > /root/kotikey-pinned-main-out
-wget -qO- --timeout=4 --method=PUT --header="$AUTH" --header="Content-Type: application/json" \
-	--body-data="{\"name\":\"$PIN\"}" "$API" >/dev/null 2>&1 || true
+curl -fsS -m 6 -X PUT -H "$AUTH" -H "Content-Type: application/json" \
+	-d "{\"name\":\"$PIN\"}" "$API" >/dev/null 2>&1 || true
 CFG=/etc/sing-box/config.json
 OK=/etc/sing-box/config.json.ok
 if [ -s "$CFG" ] && command -v jq >/dev/null 2>&1; then

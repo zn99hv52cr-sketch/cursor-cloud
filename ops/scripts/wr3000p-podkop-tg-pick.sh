@@ -16,8 +16,8 @@ delay_ms() {
 }
 
 pin_live() {
-	wget -qO- --timeout=4 --method=PUT --header="$AUTH" --header="Content-Type: application/json" \
-		--body-data="{\"name\":\"$1\"}" "$API" >/dev/null 2>&1 || true
+	curl -fsS -m 6 -X PUT -H "$AUTH" -H "Content-Type: application/json" \
+		-d "{\"name\":\"$1\"}" "$API" >/dev/null 2>&1 || true
 	printf '%s\n' "$1" > /root/kotikey-pinned-main-out
 	logger -t podkop-tg-pick "pin $1"
 }
