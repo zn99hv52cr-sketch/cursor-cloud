@@ -61,4 +61,9 @@ if [ -n "${TAILSCALE_API_KEY:-}" ] && [ -x /agent/repos/cursor-cloud/ops/scripts
 		>>/tmp/cursor/start-tailscale.log 2>&1 || true
 fi
 
+# Cloud VM rule 520 sends 192.168/16 to main — breaks subnet routes via TR (192.168.2.x).
+for _tn in 192.168.2.0/24 192.168.1.254/32; do
+	sudo ip rule add to "$_tn" lookup 52 priority 100 2>/dev/null || true
+done
+
 sudo tailscale --socket="$TS_SOCKET" status >>/tmp/cursor/start-tailscale.log 2>&1 || true

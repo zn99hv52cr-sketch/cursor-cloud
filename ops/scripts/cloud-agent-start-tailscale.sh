@@ -56,4 +56,8 @@ sudo tailscale --socket="$TS_SOCKET" up \
 	--ssh \
 	>>/tmp/cursor/start-tailscale.log 2>&1 || true
 
+for _tn in 192.168.2.0/24 192.168.1.254/32; do
+	sudo ip rule add to "$_tn" lookup 52 priority 100 2>/dev/null || true
+done
+
 sudo tailscale --socket="$TS_SOCKET" status >>/tmp/cursor/start-tailscale.log 2>&1 || true
