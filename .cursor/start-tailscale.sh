@@ -14,6 +14,13 @@ fi
 
 sudo mkdir -p /var/run/tailscale "$TS_STATE_DIR"
 
+# nft iptables rejects Tailscale's --nfmask connmark rules, so TCP to peers
+# (SSH :22/:2222) times out while DERP ping still works. Force legacy iptables.
+if [ -x /usr/sbin/iptables-legacy ]; then
+	sudo update-alternatives --set iptables /usr/sbin/iptables-legacy >/dev/null 2>&1 || true
+	sudo update-alternatives --set ip6tables /usr/sbin/ip6tables-legacy >/dev/null 2>&1 || true
+fi
+
 if ! pgrep -x tailscaled >/dev/null 2>&1; then
 	sudo tailscaled \
 		--state="${TS_STATE_DIR}/tailscaled.state" \
@@ -48,5 +55,15 @@ sudo tailscale --socket="$TS_SOCKET" up \
 	--accept-routes \
 	--ssh \
 	>>/tmp/cursor/start-tailscale.log 2>&1 || true
+
+if [ -n "${TAILSCALE_API_KEY:-}" ] && [ -x /agent/repos/cursor-cloud/ops/scripts/tailnet-acl-ensure-wr-access.sh ]; then
+	bash /agent/repos/cursor-cloud/ops/scripts/tailnet-acl-ensure-wr-access.sh \
+		>>/tmp/cursor/start-tailscale.log 2>&1 || true
+fi
+
+# Cloud VM rule 520 sends 192.168/16 to main — breaks subnet routes via TR (192.168.2.x).
+for _tn in 192.168.2.0/24 192.168.1.254/32; do
+	sudo ip rule add to "$_tn" lookup 52 priority 100 2>/dev/null || true
+done
 
 sudo tailscale --socket="$TS_SOCKET" status >>/tmp/cursor/start-tailscale.log 2>&1 || true
