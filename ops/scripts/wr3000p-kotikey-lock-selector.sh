@@ -1,5 +1,5 @@
 #!/bin/sh
-# KotiKey on WR: urltest in main-out auto-picks dead nodes — drop it from selector.
+# KotiKey on WR: keep selector without urltest/main-2; pin first so tun-up reset stays on pin.
 CFG=/etc/sing-box/config.json
 OK=/etc/sing-box/config.json.ok
 [ -s "$CFG" ] && command -v jq >/dev/null 2>&1 || exit 0
@@ -10,7 +10,7 @@ jq --arg pin "$PIN" '
   (.outbounds[] | select(.type=="vless" and (.tls.reality.enabled? == true))) |= del(.transport)
   |
   (.outbounds[] | select(.tag=="main-out" and .type=="selector")) |= (
-    .outbounds |= map(select(. != "main-urltest-out" and . != "main-2-out"))
+    .outbounds |= (map(select(. != "main-urltest-out" and . != "main-2-out" and . != $pin)) | [$pin] + .)
     | .default = $pin
   )
   |
@@ -26,4 +26,5 @@ if pidof sing-box >/dev/null 2>&1; then
 	sleep 2
 	/usr/bin/wr3000p-podkop-route-fix.sh 2>/dev/null || true
 	/usr/bin/podkop-restore-mangle.sh 2>/dev/null || true
+	/usr/bin/wr3000p-pin-main-out.sh "$PIN" 2>/dev/null || true
 fi
