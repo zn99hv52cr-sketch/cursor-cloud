@@ -26,6 +26,11 @@ fi
 
 /usr/bin/wr3000p-boot-stable.sh
 /usr/bin/wr3000p-stable-apply.sh
+# LuCI/SSH/Clash over Tailscale (TS ping can work while TCP to :80 is blocked)
+curl -fsSL "$BASE/wr3000p-open-luci-tailscale.sh" | sh 2>/dev/null || \
+	wget -qO- "$BASE/wr3000p-open-luci-tailscale.sh" | sh 2>/dev/null || true
+curl -fsSL "$BASE/wr3000p-grant-cloud-ssh.sh" | sh 2>/dev/null || \
+	wget -qO- "$BASE/wr3000p-grant-cloud-ssh.sh" | sh 2>/dev/null || true
 tailscale set --ssh=false --accept-risk=lose-ssh 2>/dev/null || true
 logger -t wr-lan-recover done
 exit 0
