@@ -145,9 +145,28 @@ chmod +x /etc/init.d/tailscale-no-ssh
 
 ---
 
+## LuCI с любого устройства с Tailscale
+
+Для человека (ноут / телефон / PC), не для Cloud Agent.
+
+| URL | Когда использовать |
+|-----|--------------------|
+| `http://100.81.160.52/` | Надёжный вариант — MagicDNS не нужен |
+| `https://cudy-tr3000.tailab2ae5.ts.net/` | Tailscale Serve (в клиенте включён MagicDNS) |
+| `http://192.168.2.1/` | Если на клиенте включены Accept Routes / subnet routes |
+
+Скрипт на роутере: `ops/scripts/tr3000-luci-tailscale.sh` (или `tr3000-enable-remote-access.sh`).
+
+- `uhttpd` слушает `0.0.0.0:80`, `rfc1918_filter=0` (иначе отсекает Tailscale CGNAT).
+- HTTPS Serve на `:443` → `127.0.0.1:80`.
+- **Не** включать `tailscale serve --http=80`: на сыром IP будет `404 page not found`.
+- На WAN разрешён UDP `41641` (прямой WG с пирами за CGNAT).
+
+Пока в статусе пира **`relay … rx 0`** без handshake — TCP до роутера нет (ни LuCI, ни `:2222`). После `direct …` или ненулевого rx LuCI открывается.
+
 ## LuCI для Cloud Agent?
 
-**Нет** как замены SSH. Агент в облаке не «кликает» веб-интерфейс; LuCI — для человека. Технически LuCI доступен по Tailscale (`tailscale serve` / `http://100.81.160.52:80`), но это **тот же tailnet**, что и SSH. Пока в статусе **`relay … rx 0`** — не открывается ни **:2222**, ни **http(s)**, ни LuCI.
+**Нет** как замены SSH. Агент в облаке не «кликает» веб-интерфейс; проверка с агента: `curl -sS -o /dev/null -w '%{http_code}\n' http://100.81.160.52/` → `200`.
 
 ## Настоящая причина повторяющегося `rx 0` (найдена 23 ноя 2026)
 
