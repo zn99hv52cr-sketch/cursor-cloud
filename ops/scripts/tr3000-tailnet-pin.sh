@@ -69,4 +69,7 @@ tailscale status >/dev/null 2>&1 && {
 	}
 }
 
+# Never accept-routes on TR: self-advertised 192.168.1.254/32 would loop via TS.
+/usr/bin/tr3000-tailscale-no-accept-routes.sh >/dev/null 2>&1 || true
+
 exit 0
