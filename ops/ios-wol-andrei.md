@@ -1,8 +1,11 @@
 # iOS: кнопка Wake Andrei-PC через WR3000P
 
-Схема: **iPhone → (Tailscale) → HTTP CGI на WR → etherwake в LAN → Andrei-PC**.
+Схема (надёжный путь):  
+**iPhone → Tailscale → HTTP CGI на TR3000 → HTTP CGI на WR → etherwake → Andrei-PC**.
 
-Magic packet должен уйти **из той же L2**, где ПК — поэтому шлёт именно роутер WR, не телефон.
+Прямой TCP cloud→WR часто таймаутит; TR↔WR direct стабилен. Magic packet уходит с WR в LAN.
+
+**Проверено 2026-12-06:** MAC `1c:1b:0d:9f:70:c5`, IP `192.168.1.236`, CGI dry+WOL OK через `http://100.81.160.52/cgi-bin/wol-andrei?k=…`.
 
 ## 0. На ПК (один раз)
 
@@ -10,7 +13,8 @@ Magic packet должен уйти **из той же L2**, где ПК — по
 В Windows: NIC → Power Management → *Allow magic packet to wake*.  
 Желательно **Ethernet** (Wi‑Fi WOL часто не работает).
 
-Узнай MAC (PowerShell): `getmac /v` или `ipconfig /all`.
+**Andrei-PC на WR (проверено 2026-12-06):**  
+MAC `1C:1B:0D:9F:70:C5`, IP `192.168.1.236` (dhcp static `Andrei-PC`).
 
 ## 1. На WR (один раз, с Wi‑Fi WR)
 

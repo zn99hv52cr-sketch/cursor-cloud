@@ -32,24 +32,39 @@ if [ ! -f "$TOKEN_FILE" ]; then
 fi
 TOKEN=$(cat "$TOKEN_FILE")
 
+# Known static lease on WR: Andrei-PC = 1C:1B:0D:9F:70:C5 → 192.168.1.236
+DEFAULT_MAC='1c:1b:0d:9f:70:c5'
+DEFAULT_HOST='Andrei-PC'
 if [ ! -f "$CFG" ]; then
-	# Try discover once
-	MAC=""
-	HOST="andrei-pc"
+	MAC="$DEFAULT_MAC"
+	HOST="$DEFAULT_HOST"
 	while read -r _ mac _ host _; do
 		h=$(echo "$host" | tr 'A-Z' 'a-z')
 		case "$h" in
 			*andrei*pc*|*andrei-pc*|desktop-r9kjqsm*) MAC=$mac; HOST=$host; break ;;
 		esac
 	done < /tmp/dhcp.leases 2>/dev/null
+	# Prefer UCI static host if present
+	uci_mac=$(uci -q get dhcp.@host[0].mac 2>/dev/null | tr 'A-Z' 'a-z')
+	uci_name=$(uci -q get dhcp.@host[0].name 2>/dev/null)
+	case "$(echo "$uci_name" | tr 'A-Z' 'a-z')" in
+		*andrei*pc*) MAC=$uci_mac; HOST=$uci_name ;;
+	esac
+	[ -n "$MAC" ] || MAC="$DEFAULT_MAC"
 	cat >"$CFG" <<EOF
 # Andrei-PC Wake-on-LAN (WR3000P LAN)
 HOST='$HOST'
 MAC='$MAC'
-# LAN broadcast iface
 WOL_IFACE='br-lan'
 EOF
 	chmod 600 "$CFG"
+else
+	# Ensure MAC not empty on reinstall
+	. "$CFG" 2>/dev/null || true
+	if [ -z "$MAC" ]; then
+		echo "MAC='$DEFAULT_MAC'" >>"$CFG"
+		echo "HOST='${HOST:-$DEFAULT_HOST}'" >>"$CFG"
+	fi
 fi
 
 # CGI endpoint for iOS (one-tap HTTP)
