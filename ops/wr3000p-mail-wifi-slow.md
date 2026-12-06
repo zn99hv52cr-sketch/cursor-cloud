@@ -35,3 +35,9 @@ nft get element inet PodkopTable podkop_subnets { 66.102.1.109 }
 ```
 
 На iPhone (Wi‑Fi): обновить ящик Gmail — должно стать как на LTE.
+
+## TR3000
+
+На TR **той же проблемы не было**: в `user_subnets` нет Google CIDR под YouTube (YT идёт через FakeIP `russia_inside`, напр. `youtube.com` → `198.18.x`), а `imap.gmail.com` / iCloud резолвятся в реальные IP вне `@podkop_subnets` → уже **direct**.
+
+На всякий случай поставлен тот же safety-хук: `/usr/bin/tr3000-mail-direct.sh` (из `ops/scripts/wr3000p-mail-direct.sh`) + строка в `podkop-tun-up`.
